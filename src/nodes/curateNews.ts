@@ -1,5 +1,5 @@
 import type { DigestState, CuratedItem } from "../types/state.js";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { z } from "zod";
 
 const CuratedSchema = z.object({
@@ -16,9 +16,9 @@ const CuratedSchema = z.object({
 });
 
 export async function curateNewsNode(state: DigestState): Promise<Partial<DigestState>> {
-  const llm = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
+  const llm = new ChatGoogleGenerativeAI({
+    apiKey: process.env.GOOGLE_STUDIO_API_KEY,
+    model: "gemini-2.5-flash",
     temperature: 0.3
   });
 
@@ -73,7 +73,9 @@ ${JSON.stringify(trimmed, null, 2)}
 `;
 
   const res = await llm.invoke(prompt);
-  const raw = String(res.content ?? "").trim();
+  let raw = String(res.content ?? "").trim();
+  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) raw = fence[1].trim();
 
   const parsed = CuratedSchema.parse(JSON.parse(raw));
   const curated: CuratedItem[] = parsed.items

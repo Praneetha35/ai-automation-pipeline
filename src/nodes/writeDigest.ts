@@ -1,5 +1,5 @@
 import type { DigestState } from "../types/state.js";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 function formatWhatsAppFallback(state: DigestState): string {
   const date = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -19,10 +19,10 @@ function formatWhatsAppFallback(state: DigestState): string {
 }
 
 export async function writeDigestNode(state: DigestState): Promise<Partial<DigestState>> {
-  const llm = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1",
-    temperature: 0.7 
+  const llm = new ChatGoogleGenerativeAI({
+    apiKey: process.env.GOOGLE_STUDIO_API_KEY,
+    model: "gemini-2.5-flash",
+    temperature: 0.7
   });
 
   const date = new Date().toLocaleDateString("en-US", {

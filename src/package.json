@@ -1,5 +1,5 @@
 {
-  "name": "ai-news-agent",
+  "name": "ai-automaton-pipeline",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
     "start": "node --import tsx index.ts"
   },
   "dependencies": {
+    "@langchain/google-genai": "^0.2.18",
     "@langchain/langgraph": "^0.2.74",
-    "@langchain/openai": "^0.2.11",
     "dotenv": "^16.4.5",
     "zod": "^3.23.8"
   },

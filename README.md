@@ -1,6 +1,6 @@
-# AI News Agent: From Headlines to Your Inbox (and LinkedIn)
+# AI Automaton: Content Creation Pipeline
 
-*How I built a pipeline that turns the day’s AI news into a personal digest and ready-to-post content — built for content creators who want to show up daily without the grind.*
+*From headlines to your inbox — an automated pipeline that turns the day’s news into a personal digest and ready-to-post content. Built for creators who want to show up daily without the grind.*
 
 ---
 
@@ -10,7 +10,7 @@ AI moves fast. New models, policy shifts, and “everyone’s talking about this
 
 I wanted something that could **fetch** what’s trending, **curate** what actually matters, **skim** the articles so I didn’t have to read every word, and then **write** in my voice — for a quick WhatsApp read and for LinkedIn posts I could hit “post” on without rewriting.
 
-So I built an **AI News Agent**: a single pipeline that does all of that in one run.
+So I built an **AI Automaton** — a single pipeline that does all of that in one run.
 
 ---
 
@@ -22,7 +22,7 @@ So I built an **AI News Agent**: a single pipeline that does all of that in one 
 2. **Two LinkedIn posts** — Written in a reflective, builder-oriented voice, with real specifics (names, numbers, implications). Ready to tweak and post, not generic summaries.
 3. **Persistent output** — Each run saves a JSON snapshot (curated list, skimmed content, final copy) so you can reuse or audit later.
 
-**Purpose:** Save time and keep a consistent “voice” across digest and social. The agent does the gathering and first draft; you do the final read and the click.
+**Purpose:** Save time and keep a consistent “voice” across digest and social. The automaton does the gathering and first draft; you do the final read and the click.
 
 **For content creators:** If you’re trying to post daily — on LinkedIn, a newsletter, or elsewhere — this pipeline gives you a steady supply of on-topic, in-your-voice drafts. Run it once a day (or on a schedule), and you get a digest plus two LinkedIn-ready posts without staring at a blank screen. It’s built for people who want to show up consistently without burning out on research and first drafts.
 
@@ -30,7 +30,7 @@ So I built an **AI News Agent**: a single pipeline that does all of that in one 
 
 ## The pipeline
 
-The agent is a **LangGraph** state machine: one entry point, a fixed sequence of steps, and shared state between them.
+The pipeline is a **LangGraph** state machine: one entry point, a fixed sequence of steps, and shared state between them.
 
 ```
 ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌──────────────┐    ┌─────────┐
@@ -131,7 +131,7 @@ This step is what turns “30 articles” into “the 5 that actually matter tod
 - **Your voice everywhere** — Set `WRITING_STYLE` (e.g. “direct, practical, slightly witty, no corporate tone”). The writer and skimmer both use it so WhatsApp and LinkedIn stay on-brand.
 - **Console-only runs** — Omit WhatsApp env vars if you don’t want to send. The pipeline will throw at **send_whatsapp** when it tries to send; to make it optional you could add a “if no WhatsApp config, skip send” branch and still get digest + LinkedIn in console and in **output/**.
 - **LinkedIn-first** — The send step currently prefers **linkedinPosts** over whatsappText when both exist. So you can treat the run as “generate two LinkedIn posts and also send them to me on WhatsApp.”
-- **Daily content creators** — Run the agent once a day (manually or via cron). You get a fresh digest and two LinkedIn posts every time, so you always have something to review and post. No more “what do I write about today?”
+- **Daily content creators** — Run the pipeline once a day (manually or via cron). You get a fresh digest and two LinkedIn posts every time, so you always have something to review and post. No more “what do I write about today?”
 - **Scheduled digest** — Use the built-in scheduler: `npm run schedule` runs the pipeline once on startup and then every day at **8:00 AM** (or set `SCHEDULE_CRON` for a custom time). No system cron needed.
 - **Repurposing** — Use **output/digest-*.json** to drive a simple site, newsletter, or Slack bot: the structured curated + skimmed + final copy is already there.
 
@@ -155,14 +155,14 @@ If you’re building in that direction, the current graph and `output/digest-*.j
 
 1. **Clone and install**
    ```bash
-   cd ai-news-agent/src
+   cd <project>/src
    npm install
    ```
 
 2. **Environment**
    Create a `.env` in `src/` with at least:
    - `NEWS_API_KEY` — [newsapi.org](https://newsapi.org)
-   - `OPENAI_API_KEY` — for curate, skim, and write
+   - `GOOGLE_STUDIO_API_KEY` — Google AI Studio API key for curate, skim, and write (Gemini)
    - Optional for WhatsApp: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TO_PHONE`
 
    Optional tuning:
@@ -193,10 +193,10 @@ If you’re building in that direction, the current graph and `output/digest-*.j
 
 ## Conclusion
 
-The AI News Agent is a single pipeline: **fetch → curate → skim → write → send → save**. At the end, it goes into **WhatsApp** — that’s the thing for now. It doesn’t try to replace your judgment; it narrows the firehose to a few stories, pulls out the builder-relevant bits, and drafts in your voice so you can read the digest in 60 seconds on your phone (or use the saved JSON and LinkedIn drafts however you like).
+The AI Automaton is a single pipeline: **fetch → curate → skim → write → send → save**. At the end, it goes into **WhatsApp** — that’s the thing for now. It doesn’t try to replace your judgment; it narrows the firehose to a few stories, pulls out the builder-relevant bits, and drafts in your voice so you can read the digest in 60 seconds on your phone (or use the saved JSON and LinkedIn drafts however you like).
 
 If you’re the kind of person who wants “today’s AI news” as a short digest and two LinkedIn posts — or you’re a content creator aiming to post daily without the grind — this is the structure that gets you there. Swap the niche, tweak the style, add a cron job or a second output channel; later, plug in LinkedIn drafts or other platforms and you’ve got a pattern that scales beyond this one repo.
 
 ---
 
-*Built with [LangGraph](https://github.com/langchain-ai/langgraph), [NewsAPI](https://newsapi.org), [Jina Reader](https://jina.ai/reader), OpenAI, and the WhatsApp Cloud API.*
+*AI Automaton — built with [LangGraph](https://github.com/langchain-ai/langgraph), [NewsAPI](https://newsapi.org), [Jina Reader](https://jina.ai/reader), Google Gemini (AI Studio), and the WhatsApp Cloud API.*

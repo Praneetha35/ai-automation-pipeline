@@ -1,5 +1,5 @@
 import type { DigestState, SkimmedItem } from "../types/state.js";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 const JINA_BASE = "https://r.jina.ai/";
 
@@ -20,9 +20,9 @@ export async function skimArticlesNode(state: DigestState): Promise<Partial<Dige
   const curated = state.curated;
   if (!curated?.length) return { skimmedArticles: [] };
 
-  const llm = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
+  const llm = new ChatGoogleGenerativeAI({
+    apiKey: process.env.GOOGLE_STUDIO_API_KEY,
+    model: "gemini-2.5-flash",
     temperature: 0.2
   });
 
