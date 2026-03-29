@@ -13,7 +13,7 @@ function makeRunId() {
 }
 
 async function main() {
-  const niche = process.env.DIGEST_NICHE ?? "AI news";
+  const niche = process.env.DIGEST_NICHE ?? "Hydraulic industry updates";
   const writingStyle =
     process.env.WRITING_STYLE ??
     "direct, practical, slightly witty, no corporate tone, short punchy lines";

@@ -37,8 +37,8 @@ The pipeline is a **LangGraph** state machine: one entry point, a fixed sequence
 │  fetch  │───▶│ curate  │───▶│  skim   │───▶│  write  │───▶│ send_whatsapp │───▶│  save   │
 └─────────┘    └─────────┘    └─────────┘    └─────────┘    └──────────────┘    └─────────┘
      │               │              │              │                    │               │
-  News API       LLM pick       Jina + LLM     GPT-4 narrative     WhatsApp Cloud    output/
-  (raw articles)  top 5         key points     digest + 2 posts        API           digest-*.json
+  Blog index      LLM pick      fetch HTML     Gemini narrative   WhatsApp Cloud    output/
+  pages scrape    top 5       + LLM (parallel) digest + 2 posts      API           digest-*.json
 ```
 
 **Flow in one sentence:** Fetch articles → curate top 5 → skim each for key points → write WhatsApp digest + 2 LinkedIn posts → send to WhatsApp → save to disk.
@@ -54,24 +54,21 @@ Each step reads from and writes into a shared **DigestState** (niche, writing st
 ### 1. Fetch
 
 **Node:** `fetchNewsNode`  
-**Tool:** NewsAPI (`newsapi.org`).
+**Tool:** direct HTTP fetch of each blog’s index page (`tools/blogSources.ts`).
 
-- Builds a query from your **niche** (default: `"AI news"`), e.g.  
-  `(AI OR "artificial intelligence" OR LLM OR "AI agent" OR "multi-agent") AND (AI news)`.
-- Calls NewsAPI with that query, English, sorted by `publishedAt`, up to 30 articles.
-- Returns **raw articles** (title, url, source, publishedAt, description) into state.
+- Default sources are hydraulic-industry blogs (Aggressive Hydraulics, Coastal Hydraulics, Servo Kinetics, WHYPS, Rupes Hydraulics). Override with **`BLOG_SOURCE_URLS`** in `.env` (comma-separated URLs).
+- Parses each page for article links on the same host, dedupes, and caps the combined list (used as raw input for curation).
 
-**You need:** `NEWS_API_KEY` in `.env`.
+**You need:** no news API key — only the blog URLs (defaults are built in if `BLOG_SOURCE_URLS` is unset).
 
 ---
 
 ### 2. Curate
 
 **Node:** `curateNewsNode`  
-**Model:** GPT-4.1-mini (low temperature for consistency).
+**Model:** Gemini (e.g. `gemini-2.5-flash`, low temperature).
 
-- Takes the raw list and asks the LLM to pick the **top 5** “talk of the town” items.
-- Instructions focus on: big releases (OpenAI, Anthropic, Google, Meta, Apple, NVIDIA, Microsoft), new models, benchmarks, multi-agent systems, viral or industry-shifting news — and to avoid fluff, duplicates, and generic opinion.
+- Takes the raw list and asks the LLM to pick the **top 5** most important items for **hydraulic industry** readers (systems, maintenance, reliability, applications, technical guides).
 - For each chosen item the model returns: title, url, source, publishedAt, **why_it_matters** (one sentence), and a **score** (0–100).
 - Results are sorted by score and stored as **curated** in state.
 
@@ -82,9 +79,9 @@ This step is what turns “30 articles” into “the 5 that actually matter tod
 ### 3. Skim
 
 **Node:** `skimArticlesNode`  
-**Tools:** Jina Reader (r.jina.ai) + GPT-4.1-mini.
+**Tools:** direct HTML fetch (`tools/articleText.ts`) + Gemini.
 
-- For each curated article, **Jina** fetches the page and returns markdown (capped at 6000 chars). No paywall handling; if content is too short or missing, we fall back to the curator’s “why it matters.”
+- For each curated article, the app **fetches the article URL** and strips HTML to plain text (no third-party reader service). All five skims run **in parallel** so this step finishes much faster than a serial pipeline. If the body is too short or missing, we fall back to the curator’s “why it matters.”
 - The LLM then turns the article into **7–10 bullet “builder notes”**: concrete (numbers, names, products, policy), implication-focused (“what this signals,” “what changes for builders”), in a reflective, slightly witty voice. Explicit instruction: do **not** copy or paraphrase the article; extract ideas and rephrase.
 - Output is **skimmedArticles**: title, url, **keyPoints** (the bullet block). This is the main input for the writer so the digest and LinkedIn posts stay specific and in your style.
 
@@ -93,7 +90,7 @@ This step is what turns “30 articles” into “the 5 that actually matter tod
 ### 4. Write
 
 **Node:** `writeDigestNode`  
-**Model:** GPT-4.1 (higher temperature for more natural prose).
+**Model:** Gemini (higher temperature for more natural prose).
 
 - Uses **skimmedArticles** (or curated fallback), your **writingStyle**, and the current **date**.
 - Asks for two things in one response:
@@ -161,12 +158,12 @@ If you’re building in that direction, the current graph and `output/digest-*.j
 
 2. **Environment**
    Create a `.env` in `src/` with at least:
-   - `NEWS_API_KEY` — [newsapi.org](https://newsapi.org)
    - `GOOGLE_STUDIO_API_KEY` — Google AI Studio API key for curate, skim, and write (Gemini)
+   - Optional: `BLOG_SOURCE_URLS` — comma-separated blog index URLs (defaults to the built-in hydraulic blog list)
    - Optional for WhatsApp: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TO_PHONE`
 
    Optional tuning:
-   - `DIGEST_NICHE` — default `"AI news"`
+   - `DIGEST_NICHE` — topic label for prompts (default in code: hydraulic industry focus)
    - `WRITING_STYLE` — default `"direct, practical, slightly witty, no corporate tone, short punchy lines"`
 
 3. **Run**
@@ -199,4 +196,4 @@ If you’re the kind of person who wants “today’s AI news” as a short dige
 
 ---
 
-*AI Automaton — built with [LangGraph](https://github.com/langchain-ai/langgraph), [NewsAPI](https://newsapi.org), [Jina Reader](https://jina.ai/reader), Google Gemini (AI Studio), and the WhatsApp Cloud API.*
+*AI Automaton — built with [LangGraph](https://github.com/langchain-ai/langgraph), direct blog scraping, Google Gemini (AI Studio), and the WhatsApp Cloud API.*

@@ -33,17 +33,17 @@ export async function curateNewsNode(state: DigestState): Promise<Partial<Digest
     }));
 
   const prompt = `
-You are an expert AI news curator that identifies what is currently
-"talk of the town" in AI.
+You are an expert hydraulic industry news curator identifying what is currently
+"talk of the town" in hydraulics.
 
 Your job:
-Select the TOP 5 MOST TRENDING and IMPORTANT AI news items.
+Select the TOP 5 MOST TRENDING and IMPORTANT hydraulic content items.
 
 Focus on:
-- Major releases from OpenAI, Anthropic, Google, Meta, Apple, NVIDIA, Microsoft
-- New model launches, benchmarks, multi-agent systems, reasoning models
-- Viral announcements or industry-shifting updates
-- Anything developers and AI builders are actively discussing right now
+- Hydraulic cylinder systems, maintenance, troubleshooting, reliability, and safety
+- Industrial applications in manufacturing, marine, heavy equipment, and automation
+- Product updates, technical guides, and process improvements
+- Practical advice that engineers, technicians, and plant teams can act on
 
 Avoid:
 - Generic opinion blogs
@@ -53,7 +53,7 @@ Avoid:
 
 VERY IMPORTANT:
 Pick items that feel like:
-"This is what everyone in AI Twitter/LinkedIn/dev circles is talking about today."
+"This is what hydraulic professionals would care about right now."
 
 For each selected item include:
 {
@@ -61,7 +61,7 @@ For each selected item include:
   url,
   source,
   publishedAt,
-  why_it_matters: ONE concise practical sentence explaining why developers should care,
+  why_it_matters: ONE concise practical sentence explaining why hydraulic professionals should care,
   score: number from 0-100 (trend + importance combined)
 }
 

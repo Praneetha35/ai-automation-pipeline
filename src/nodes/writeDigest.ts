@@ -4,7 +4,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 function formatWhatsAppFallback(state: DigestState): string {
   const date = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const lines: string[] = [];
-  lines.push(`AI Digest — ${date}`);
+  lines.push(`${state.niche} Digest — ${date}`);
   lines.push("");
 
   state.curated.forEach((it, idx) => {
